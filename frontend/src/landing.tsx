@@ -173,7 +173,7 @@ export function Landing({
             </div>
 
             <div className="hero-float-card">
-              <span className="float-eyebrow">EXAMPLE · BENGALURU</span>
+              <span className="float-eyebrow">EXAMPLE · BENGALURU · D2114</span>
               <strong>Mysore Masala Dosa</strong>
               <small>Regular · Sweet Corner 85 · Veg · Spice 4/5</small>
               <div className="float-meta">

@@ -244,7 +244,7 @@ code {
   align-items: center;
   min-height: 40px;
   border-radius: 999px;
-  padding: 0 30px 0 34px;
+  padding: 0 12px 0 32px;
   cursor: pointer;
   white-space: nowrap;
   transition: background-color 0.16s ease, border-color 0.16s ease;
@@ -274,16 +274,14 @@ code {
 }
 
 .city-picker select {
-  appearance: none;
-  -webkit-appearance: none;
   border: 0;
   background: transparent;
   color: inherit;
   font-weight: 600;
   font-size: 14px;
-  padding: 8px 4px;
+  padding: 8px 4px 8px 2px;
   width: auto;
-  min-width: 96px;
+  min-width: 0;
   cursor: pointer;
   outline: none;
 }
@@ -1143,7 +1141,7 @@ code {
 
 .auth-links button {
   min-height: 36px;
-  padding: 6px 8px;
+  padding: 6px 8px 6px 0;
   font-size: 13px;
   color: var(--teal);
 }
@@ -1416,9 +1414,14 @@ code {
   flex-wrap: nowrap;
   gap: 8px;
   overflow-x: auto;
-  padding: 4px 2px 12px;
+  padding: 4px 2px 10px;
   margin-bottom: 10px;
-  scrollbar-width: thin;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.chip-rail::-webkit-scrollbar {
+  display: none;
 }
 
 .restaurant-grid {
@@ -1437,14 +1440,13 @@ code {
   padding: 18px;
   border-radius: 18px;
   border: 1px solid var(--border);
-  border-top: 3px solid var(--teal);
   background: var(--surface);
   box-shadow: var(--shadow-sm);
 }
 
 .restaurant-card.closed-card {
-  border-top-color: #b49991;
-  opacity: 0.84;
+  background: #faf6ef;
+  opacity: 0.85;
 }
 
 .restaurant-card:hover:not(:disabled) {
@@ -1522,7 +1524,7 @@ code {
 /* Restaurant Banner & Full Menu */
 .back-link {
   min-height: 36px;
-  padding: 6px 10px;
+  padding: 6px 10px 6px 0;
   margin-bottom: 12px;
   color: var(--teal);
   align-self: flex-start;
@@ -2742,6 +2744,9 @@ label select {
   .app-header {
     flex-wrap: wrap;
     padding: 10px 12px;
+    background: rgba(255, 253, 248, 0.98);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 
   .app-header nav {
@@ -2790,7 +2795,7 @@ label select {
   }
 
   .city-picker select {
-    min-width: 76px;
+    min-width: 0;
     font-size: 13px;
   }
 
@@ -2864,15 +2869,20 @@ label select {
   }
 
   .city-picker {
-    padding: 0 24px 0 28px;
+    padding: 0 8px 0 28px;
   }
 
   .city-pin {
     left: 9px;
   }
 
-  .city-chevron {
-    right: 7px;
+  .tool-trace li {
+    grid-template-columns: 1fr auto;
+  }
+
+  .tool-summary {
+    grid-column: 1 / -1;
+    order: 3;
   }
 }
 

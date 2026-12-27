@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
-  ChevronDown,
   Clock,
   Flame,
   MapPin,
@@ -59,7 +58,6 @@ export function CityPicker({
           </option>
         ))}
       </select>
-      <ChevronDown size={14} className="city-chevron" aria-hidden="true" />
     </label>
   );
 }
@@ -231,7 +229,7 @@ export function Catalog({
               <Search size={17} aria-hidden="true" />
               <input
                 aria-label="Search restaurants or cuisines"
-                placeholder="Search restaurants or cuisines"
+                placeholder="Search restaurants"
                 value={query}
                 onChange={(event) => search(event.target.value)}
               />

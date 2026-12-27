@@ -1357,7 +1357,7 @@ function App() {
               >
                 <input
                   aria-label="Ask Genie"
-                  placeholder="Tell Genie what you’d like (e.g. spicy veg under ₹300)…"
+                  placeholder="Ask Genie what you’d like…"
                   maxLength={800}
                   value={text}
                   onChange={(e) => write(e.target.value)}

@@ -530,3 +530,35 @@ def test_catalog_dish_counts():
         assert len(listed) == 20
         assert all(r["dish_count"] == 25 for r in listed)
 
+
+@pytest.mark.asyncio
+async def test_generic_llm_query_words_stripped(monkeypatch):
+    import backend.agent as agent
+
+    async def fake_propose(text, profile, ctx, tools):
+        return {"name": "search_restaurants", "args": {"cuisine": "Desserts", "query": "dessert", "max_total": 149}}, "llm", {}
+
+    async def fake_call(name, **kwargs):
+        assert name == "search_restaurants"
+        assert kwargs.get("query", "") == ""
+        assert kwargs.get("cuisine") == "dessert"
+        from backend.commerce import Result
+        return Result(ok=True, dishes=[])
+
+    class FakeSession:
+        async def list_tools(self):
+            return type("T", (), {"tools": []})()
+
+    class FakeQ:
+        async def put(self, item):
+            pass
+
+    monkeypatch.setattr(agent, "propose", fake_propose)
+    monkeypatch.setattr(
+        agent, "context",
+        lambda uid: {"profile": {"city": "Bengaluru", "diet": "veg", "allergens": ["tree_nut"], "budget": 500}, "context": {}, "revision": 0},
+    )
+    res = await agent.decide("u1", "a dessert under 150", fake_call, FakeSession(), FakeQ(), "s1")
+    assert res["action"] == "unavailable"
+
+
