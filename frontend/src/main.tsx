@@ -339,9 +339,7 @@ function Login({
   const darkPicker = (
     <CityPicker city={city} cities={cityList} change={changeCity} tone="dark" />
   );
-  const lightPicker = (
-    <CityPicker city={city} cities={cityList} change={changeCity} tone="light" />
-  );
+  const lightPicker = darkPicker;
 
   if (view === "home")
     return (
@@ -368,7 +366,7 @@ function Login({
             aria-label="Twiggy Genie home"
             onClick={() => move("home")}
           >
-            <Brand />
+            <Brand light />
           </button>
           <div className="public-header-right">
             {lightPicker}
@@ -655,7 +653,7 @@ function Guest({ code }: { code: string }) {
   }
   return (
     <main className="guest-shell">
-      <Brand />
+      <Brand light />
       <h1>Join a group order</h1>
       <p role="status">{notice}</p>
       {rows.map((d) => (
@@ -1000,7 +998,7 @@ function App() {
   if (p === undefined)
     return (
       <main className="loading">
-        <Brand />
+        <Brand light />
       </main>
     );
 
@@ -1034,7 +1032,7 @@ function App() {
   return (
     <>
       <header className="app-header">
-        <Brand />
+        <Brand light />
         <nav aria-label="Primary navigation">
           {visibleNav.map(([name, Icon]) => (
             <button
@@ -1057,7 +1055,7 @@ function App() {
             cities={cityList}
             disabled={busy || !!cityChange}
             change={switchCity}
-            tone="light"
+            tone="dark"
           />
           {ready && (
             <button
@@ -1357,7 +1355,7 @@ function App() {
               >
                 <input
                   aria-label="Ask Genie"
-                  placeholder="Ask Genie what you’d like…"
+                  placeholder="Ask Genie…"
                   maxLength={800}
                   value={text}
                   onChange={(e) => write(e.target.value)}

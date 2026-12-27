@@ -114,18 +114,29 @@ With the local app running, use a second terminal in the root with the Python de
 
 For a live-model run, set the provider key on the server and the optional USD per million input/output token rates in the runner's .env. Use a separate results filename, review provider usage first and run only with permission. A missing tariff or usage data yields null, not an invented estimate. The runner uses all 40 official cases, including repeated prompts, through /api/chat with a fresh /api/eval/token account. It checks order absence before consent, cart constraints, expected action and successful checkout on eligible requests. It is a task-specific evaluator, not proof of correctness for arbitrary inputs. Latency is wall time for a complete scenario including setup and follow-up turns. Tool calls count visible MCP calls, not handshake or REST traffic.
 
-## Measured local results
+## Live deployment & links
+
+- **Live site:** https://twiggy-genie-mhzf.onrender.com
+- **MCP endpoint (Streamable HTTP, Bearer auth):** `https://twiggy-genie-mhzf.onrender.com/mcp`
+- **Public GitHub repo:** https://github.com/UTHANDAM/twiggy-genie
+- **Health check:** `GET https://twiggy-genie-mhzf.onrender.com/api/health` → `{"ok":true}`
+- **Catalog browse routes:** `GET /api/catalog/cities`, `GET /api/catalog/restaurants?city=Bengaluru`, `GET /api/catalog/restaurants/{id}/menu`
+
+### Measured live & offline results
+
+- **Live Render HTTPS + Gemini LLM run (`7c3ef08`, [evals/live-results.json](evals/live-results.json)):** **35/40 (87.5%)** task success, **0 constraint violations**, **2.25** mean visible MCP tool calls, **4,885.2 ms** mean end-to-end latency, mode breakdown: **33 `llm`**, **1 transient `fallback` (#21)**, **0 `offline`** (6 direct deterministic clarification turns), cost `null` (server-side API key; tariff rates not configured in the eval runner). This matches 100% of feasible cases (35/35); the 5 misses (`#5`, `#15`, `#20`, `#29`, `#34`) have zero open matching dishes in the official catalog.
+- **Earlier live run before fix (`171e306`):** scored **33/40 (0 violations)** because the LLM placed generic words (`"dessert"`, `"spicy"`, `"light"`) into `query` or unsupported values (`"Light"`) into `cuisine`, causing zero-result false negatives on `#2` (*"get me a light jain lunch"*) and `#13` (*"a dessert under 150"*). Fixed by tightening the `propose()` system prompt, stripping generic meal/diet/spice words from `args["query"]`, and allowlisting `cuisine` against the 8 official dataset cuisines in [backend/agent.py](backend/agent.py) — immediately lifting live results from **33/40 → 35/40**.
+- **Live remote guardrail & MCP verification (`171e306`):** `tests/check_mcp.py` passed against `https://twiggy-genie-mhzf.onrender.com/mcp` (all 9 tools listed with typed schemas, D0001 previewed at ₹343, cart cleared). A 16-case live remote suite passed missing/invalid Bearer 401, R001/D0001 lookup, peanut/veg/jain/eggetarian traps, closed R013 refusal, all 8 injected restaurant descriptions excluded, profile budget & sticky total cap, invalid args, two-account isolation & cancel, ₹2,058 double-confirmation, 4× concurrent replay (exactly 1 order), unverified allergen (`sesame`) blocking + tool-trace metadata (`ok`/`ms`/`summary`), and catalog `dish_count` (20 × 25 in Bengaluru).
+- **Offline run on Windows / disposable PostgreSQL 16.16 ([evals/results.json](evals/results.json)):** **35/40 (87.5%)**, **0 violations**, **2.25** mean tool calls, **5,391.4 ms** mean latency, US$0 model cost.
+- **Feature status:** M1–M6 **live & verified** (auth/onboarding, full 6-city catalog + commerce API, remote Streamable HTTP `/mcp`, multi-turn Genie agent with G1 timed tool traces, G2 reorder-your-usual memory, G3 live SSE 5-stage order timeline, code-enforced guardrails, 40-intent live & offline evals). Bonus features working live: browser voice dictation/read-aloud, IST time-of-day prompts, limited Hinglish phrases (`ek`/`do`/`teen`/`ke andar`/`bina`), and expiring one-use group invite links. No weather feed. All orders are simulated.
+
+### Previous measured local results (baseline)
 
 - PostgreSQL 16.2, Python 3.12, local HTTP, no model key. 38 pytest tests passed with two dependency warnings, including 15 independent Streamable HTTP scenarios. The model adapter test used a mocked response. A separate mock-provider rehearsal passed with a real MCP server and database, including timeout, a forbidden placement proposal and checkout only after yes. The independent SDK check discovered the tools and previewed D0001. Chromium browser smoke passed at 1366×850, 768×850, 390×850 and 320×850. TypeScript and Vite build passed.
 - Release regression suite on PostgreSQL 16.16 passed all 41 tests, including 15 Streamable HTTP practice cases. The run emitted one settings-library warning. The independent Python MCP SDK client previewed and cleared its test cart. MCP Inspector exercised all eight required tools, including placement, tracking and cancellation.
-- [Current offline run](evals/results.json) on Windows and disposable PostgreSQL 16.16 reported 35/40 (87.5%) task success, zero detected violations, 2.25 mean tool calls, 5,391.4 ms mean end-to-end latency, and US$0 in model cost. The [archived baseline](evals/baseline.json) also scored 35/40. Live model performance remains unverified.
 - Five misses: #5 paneer biryani in Pune, #15 and #29 chicken biryani in Delhi/Pune, #20 and #34 dessert under ₹150 in Mumbai/Hyderabad. No such open-city matches in the supplied catalog. The runner counts missing previews as failures rather than rewarding blanket refusals. #6 asks for a nonexistent restaurant; the agent declines rather than substituting another. The independent R007 test checks actual injected data.
 - Regression example from the design review — the previous cancellation router matched a keyword even inside a question. The new policy accepts an explicit command, asks when the target is ambiguous and never cancels on “Can I cancel?” or “Do not cancel”. See test_no_accidental_writes. This change is separate from the five catalog misses.
 - The [audit](evals/audit.txt) found 120 restaurants, 3,000 dishes, unique original IDs, 25 per restaurant, 111 open. There are 430 zero-spice records despite the dataset README's stated range and two extra rows with matching non-ID fields. Preserved all rows. CSV and JSON agree. The 40 cases contain 13 distinct utterances. The seed uses the supplied JSON only. CSV copies accompany the JSON for comparison.
-
-## Feature status and limits
-
-M1–M3: implemented and exercised locally. M4: MCP-backed chat and rule fallback exercised; live model credentials and actual model behavior not verified. M5: guardrails exercised locally; no claims about hidden tests. M6: 40-case script and measured offline results included. Extras: tool traces, status SSE, reorder from history. Browser voice controls, time-aware prompts in IST, limited Hinglish and one-use group links are included. No weather integration. Public deployment is pending. All orders are simulated.
 
 ## Deployment checklist
 
