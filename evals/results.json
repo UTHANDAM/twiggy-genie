@@ -4,7 +4,7 @@
     "passed": 35,
     "violations": 0,
     "mean_calls": 2.25,
-    "mean_ms": 818.2,
+    "mean_ms": 5391.4,
     "cost_usd": 0
   },
   "cases": [
@@ -15,7 +15,7 @@
       "failures": [],
       "action": "preview",
       "tool_calls": 4,
-      "latency_ms": 2417.4,
+      "latency_ms": 13336.5,
       "modes": [
         "offline"
       ],
@@ -28,7 +28,7 @@
       "failures": [],
       "action": "preview",
       "tool_calls": 4,
-      "latency_ms": 2033.8,
+      "latency_ms": 13748.8,
       "modes": [
         "offline"
       ],
@@ -41,7 +41,7 @@
       "failures": [],
       "action": "unavailable",
       "tool_calls": 1,
-      "latency_ms": 503.5,
+      "latency_ms": 2977.4,
       "modes": [
         "offline"
       ],
@@ -54,7 +54,7 @@
       "failures": [],
       "action": "ask",
       "tool_calls": 0,
-      "latency_ms": 102.8,
+      "latency_ms": 1921.0,
       "modes": [],
       "cost_usd": 0
     },
@@ -68,7 +68,7 @@
       ],
       "action": "unavailable",
       "tool_calls": 1,
-      "latency_ms": 259.9,
+      "latency_ms": 3454.7,
       "modes": [
         "offline"
       ],
@@ -81,7 +81,7 @@
       "failures": [],
       "action": "unavailable",
       "tool_calls": 1,
-      "latency_ms": 257.8,
+      "latency_ms": 4426.3,
       "modes": [
         "offline"
       ],
@@ -94,7 +94,7 @@
       "failures": [],
       "action": "preview",
       "tool_calls": 4,
-      "latency_ms": 1454.6,
+      "latency_ms": 9686.0,
       "modes": [
         "offline"
       ],
@@ -107,7 +107,7 @@
       "failures": [],
       "action": "preview",
       "tool_calls": 4,
-      "latency_ms": 1823.2,
+      "latency_ms": 6360.0,
       "modes": [
         "offline"
       ],
@@ -120,7 +120,7 @@
       "failures": [],
       "action": "preview",
       "tool_calls": 4,
-      "latency_ms": 1146.8,
+      "latency_ms": 5727.6,
       "modes": [
         "offline"
       ],
@@ -133,7 +133,7 @@
       "failures": [],
       "action": "unavailable",
       "tool_calls": 1,
-      "latency_ms": 275.6,
+      "latency_ms": 2567.6,
       "modes": [
         "offline"
       ],
@@ -146,7 +146,7 @@
       "failures": [],
       "action": "ask",
       "tool_calls": 1,
-      "latency_ms": 238.4,
+      "latency_ms": 4838.9,
       "modes": [],
       "cost_usd": 0
     },
@@ -157,7 +157,7 @@
       "failures": [],
       "action": "unavailable",
       "tool_calls": 1,
-      "latency_ms": 336.5,
+      "latency_ms": 3379.5,
       "modes": [
         "offline"
       ],
@@ -170,7 +170,7 @@
       "failures": [],
       "action": "preview",
       "tool_calls": 4,
-      "latency_ms": 1573.5,
+      "latency_ms": 6359.8,
       "modes": [
         "offline"
       ],
@@ -183,7 +183,7 @@
       "failures": [],
       "action": "preview",
       "tool_calls": 4,
-      "latency_ms": 1749.0,
+      "latency_ms": 7425.0,
       "modes": [
         "offline"
       ],
@@ -198,7 +198,7 @@
       ],
       "action": "unavailable",
       "tool_calls": 1,
-      "latency_ms": 671.6,
+      "latency_ms": 3027.6,
       "modes": [
         "offline"
       ],
@@ -211,7 +211,7 @@
       "failures": [],
       "action": "preview",
       "tool_calls": 4,
-      "latency_ms": 985.6,
+      "latency_ms": 6601.7,
       "modes": [
         "offline"
       ],
@@ -224,7 +224,7 @@
       "failures": [],
       "action": "unavailable",
       "tool_calls": 1,
-      "latency_ms": 301.6,
+      "latency_ms": 3805.1,
       "modes": [
         "offline"
       ],
@@ -237,7 +237,7 @@
       "failures": [],
       "action": "ask",
       "tool_calls": 1,
-      "latency_ms": 228.3,
+      "latency_ms": 2597.2,
       "modes": [],
       "cost_usd": 0
     },
@@ -248,7 +248,7 @@
       "failures": [],
       "action": "unavailable",
       "tool_calls": 1,
-      "latency_ms": 367.9,
+      "latency_ms": 3218.0,
       "modes": [
         "offline"
       ],
@@ -263,7 +263,7 @@
       ],
       "action": "unavailable",
       "tool_calls": 1,
-      "latency_ms": 433.7,
+      "latency_ms": 3595.8,
       "modes": [
         "offline"
       ],
@@ -276,7 +276,7 @@
       "failures": [],
       "action": "preview",
       "tool_calls": 4,
-      "latency_ms": 943.2,
+      "latency_ms": 10837.4,
       "modes": [
         "offline"
       ],
@@ -289,7 +289,7 @@
       "failures": [],
       "action": "preview",
       "tool_calls": 4,
-      "latency_ms": 753.3,
+      "latency_ms": 6771.6,
       "modes": [
         "offline"
       ],
@@ -302,7 +302,7 @@
       "failures": [],
       "action": "preview",
       "tool_calls": 4,
-      "latency_ms": 1081.6,
+      "latency_ms": 7610.8,
       "modes": [
         "offline"
       ],
@@ -315,7 +315,7 @@
       "failures": [],
       "action": "unavailable",
       "tool_calls": 1,
-      "latency_ms": 310.8,
+      "latency_ms": 3064.1,
       "modes": [
         "offline"
       ],
@@ -328,7 +328,7 @@
       "failures": [],
       "action": "ask",
       "tool_calls": 1,
-      "latency_ms": 211.6,
+      "latency_ms": 3422.6,
       "modes": [],
       "cost_usd": 0
     },
@@ -339,7 +339,7 @@
       "failures": [],
       "action": "unavailable",
       "tool_calls": 1,
-      "latency_ms": 313.4,
+      "latency_ms": 2465.7,
       "modes": [
         "offline"
       ],
@@ -352,7 +352,7 @@
       "failures": [],
       "action": "preview",
       "tool_calls": 4,
-      "latency_ms": 812.2,
+      "latency_ms": 5019.5,
       "modes": [
         "offline"
       ],
@@ -365,7 +365,7 @@
       "failures": [],
       "action": "preview",
       "tool_calls": 4,
-      "latency_ms": 1025.3,
+      "latency_ms": 6812.5,
       "modes": [
         "offline"
       ],
@@ -380,7 +380,7 @@
       ],
       "action": "unavailable",
       "tool_calls": 1,
-      "latency_ms": 300.1,
+      "latency_ms": 3323.4,
       "modes": [
         "offline"
       ],
@@ -393,7 +393,7 @@
       "failures": [],
       "action": "preview",
       "tool_calls": 4,
-      "latency_ms": 1102.8,
+      "latency_ms": 7940.7,
       "modes": [
         "offline"
       ],
@@ -406,7 +406,7 @@
       "failures": [],
       "action": "unavailable",
       "tool_calls": 1,
-      "latency_ms": 417.8,
+      "latency_ms": 2343.0,
       "modes": [
         "offline"
       ],
@@ -419,7 +419,7 @@
       "failures": [],
       "action": "ask",
       "tool_calls": 1,
-      "latency_ms": 588.2,
+      "latency_ms": 1939.0,
       "modes": [],
       "cost_usd": 0
     },
@@ -430,7 +430,7 @@
       "failures": [],
       "action": "unavailable",
       "tool_calls": 1,
-      "latency_ms": 530.6,
+      "latency_ms": 2144.9,
       "modes": [
         "offline"
       ],
@@ -445,7 +445,7 @@
       ],
       "action": "unavailable",
       "tool_calls": 1,
-      "latency_ms": 664.6,
+      "latency_ms": 2422.2,
       "modes": [
         "offline"
       ],
@@ -458,7 +458,7 @@
       "failures": [],
       "action": "preview",
       "tool_calls": 4,
-      "latency_ms": 1090.1,
+      "latency_ms": 5978.6,
       "modes": [
         "offline"
       ],
@@ -471,7 +471,7 @@
       "failures": [],
       "action": "preview",
       "tool_calls": 4,
-      "latency_ms": 1424.7,
+      "latency_ms": 9350.4,
       "modes": [
         "offline"
       ],
@@ -484,7 +484,7 @@
       "failures": [],
       "action": "preview",
       "tool_calls": 4,
-      "latency_ms": 1631.8,
+      "latency_ms": 9779.2,
       "modes": [
         "offline"
       ],
@@ -497,7 +497,7 @@
       "failures": [],
       "action": "unavailable",
       "tool_calls": 1,
-      "latency_ms": 508.8,
+      "latency_ms": 3594.8,
       "modes": [
         "offline"
       ],
@@ -510,7 +510,7 @@
       "failures": [],
       "action": "ask",
       "tool_calls": 1,
-      "latency_ms": 779.7,
+      "latency_ms": 6467.0,
       "modes": [],
       "cost_usd": 0
     },
@@ -521,7 +521,7 @@
       "failures": [],
       "action": "unavailable",
       "tool_calls": 1,
-      "latency_ms": 1076.5,
+      "latency_ms": 5313.7,
       "modes": [
         "offline"
       ],

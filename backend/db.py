@@ -12,14 +12,25 @@ from typing import Literal
 
 ROOT = Path(__file__).resolve().parents[1]
 load_dotenv(ROOT / ".env")
-CITIES = {
-    "Bengaluru": (12.9716, 77.5946),
-    "Mumbai": (19.076, 72.8777),
-    "Delhi": (28.6139, 77.209),
-    "Hyderabad": (17.385, 78.4867),
-    "Chennai": (13.0827, 80.2707),
-    "Pune": (18.5204, 73.8567),
-}
+def city_centers():
+    coordinates = {}
+    restaurants = json.loads(
+        (ROOT / "data" / "restaurants.json").read_text(encoding="utf-8")
+    )
+    for restaurant in restaurants:
+        coordinates.setdefault(restaurant["city"], []).append(
+            (restaurant["lat"], restaurant["lng"])
+        )
+    return {
+        city: (
+            sum(lat for lat, _ in points) / len(points),
+            sum(lng for _, lng in points) / len(points),
+        )
+        for city, points in coordinates.items()
+    }
+
+
+CITIES = city_centers()
 ALLERGENS = {"peanut", "tree_nut", "dairy", "egg", "gluten", "soy", "shellfish"}
 Diet = Literal["veg", "jain", "nonveg", "eggetarian"]
 
@@ -135,14 +146,15 @@ def register(profile, email=None, password=None, name=None, recovery=None):
     ph = hasher.hash(password) if password else None
     with connect() as db:
         if not db.execute(
-            "INSERT INTO users(id,email,password_hash,profile,display_name,recovery_hash) VALUES(%s,%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING RETURNING id",
+            "INSERT INTO users(id,email,password_hash,profile,display_name,recovery_hash,setup_complete) VALUES(%s,%s,%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING RETURNING id",
             (
                 uid,
                 email,
                 ph,
-                Jsonb(profile.model_dump()),
+                Jsonb((profile or Profile(city="Bengaluru", diet="veg")).model_dump()),
                 name,
                 digest(recovery) if recovery else None,
+                profile is not None,
             ),
         ).fetchone():
             raise HTTPException(409, "Account already exists")

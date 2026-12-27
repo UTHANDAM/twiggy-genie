@@ -1,11 +1,12 @@
 """Independent practice scenarios over stateless Streamable HTTP. No hidden inputs."""
 
 import json
+import os
 from pathlib import Path
 import httpx, pytest
 from backend.db import connect, digest
 
-URL = "http://127.0.0.1:8000"
+URL = os.getenv("TEST_URL", "http://127.0.0.1:8000")
 DATA = Path(__file__).resolve().parents[1] / "data"
 restaurants = json.loads((DATA / "restaurants.json").read_text())
 dishes = json.loads((DATA / "dishes.json").read_text())

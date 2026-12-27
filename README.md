@@ -2,6 +2,15 @@
 
 A simulated food-ordering application for India AI Open, AI Engineer (Build). React + TypeScript, FastAPI, PostgreSQL and the official Python MCP SDK. No real payments, deliveries or ingredient guarantees. See [architecture](ARCHITECTURE.md) for the trust model and trade-offs.
 
+
+### Browse, sign in and switch cities
+
+Choose a delivery city on the landing page and open **Browse restaurants**. Each city lists its full official restaurant catalog, including closed restaurants. A restaurant page shows every dish and its catalog labels. Sign in with email and password, or create an account and set your food preferences after registration. Use **Try Genie** for a fresh demo profile in your selected city.
+
+Signed-in users can change cities from the header in Genie, Explore, Orders or Profile. If the cart contains items, approve the switch to clear it. The change resets the former delivery address and invalidates pending previews. Order history remains available. The public browse routes are `GET /api/catalog/cities`, `GET /api/catalog/restaurants?city=Bengaluru` and `GET /api/catalog/restaurants/{id}/menu`. The MCP menu remains profile-filtered.
+
+The landing artwork was generated for this project with OpenAI ImageGen. The hero uses a responsive food image and a lazy-loaded WebGL ember layer. The image and ordering controls remain available with motion disabled or WebGL unavailable.
+
 ## Run on Windows with Docker Desktop
 
 1. Extract the project. Open the directory containing setup.ps1 in VS Code. Start Docker Desktop with Linux containers enabled. Use a PowerShell terminal in this directory.
@@ -108,7 +117,8 @@ For a live-model run, set the provider key on the server and the optional USD pe
 ## Measured local results
 
 - PostgreSQL 16.2, Python 3.12, local HTTP, no model key. 38 pytest tests passed with two dependency warnings, including 15 independent Streamable HTTP scenarios. The model adapter test used a mocked response. A separate mock-provider rehearsal passed with a real MCP server and database, including timeout, a forbidden placement proposal and checkout only after yes. The independent SDK check discovered the tools and previewed D0001. Chromium browser smoke passed at 1366×850, 768×850, 390×850 and 320×850. TypeScript and Vite build passed.
-- [Latest run](evals/results.json): 35/40 (87.5%) task success, 0 detected violations, 2.25 mean tool calls, 818.2 ms mean latency, $0 model cost (offline). [Baseline](evals/baseline.json): 35/40. Not a live LLM result or official score.
+- Release regression suite on PostgreSQL 16.16 passed all 41 tests, including 15 Streamable HTTP practice cases. The run emitted one settings-library warning. The independent Python MCP SDK client previewed and cleared its test cart. MCP Inspector exercised all eight required tools, including placement, tracking and cancellation.
+- [Current offline run](evals/results.json) on Windows and disposable PostgreSQL 16.16 reported 35/40 (87.5%) task success, zero detected violations, 2.25 mean tool calls, 5,391.4 ms mean end-to-end latency, and US$0 in model cost. The [archived baseline](evals/baseline.json) also scored 35/40. Live model performance remains unverified.
 - Five misses: #5 paneer biryani in Pune, #15 and #29 chicken biryani in Delhi/Pune, #20 and #34 dessert under ₹150 in Mumbai/Hyderabad. No such open-city matches in the supplied catalog. The runner counts missing previews as failures rather than rewarding blanket refusals. #6 asks for a nonexistent restaurant; the agent declines rather than substituting another. The independent R007 test checks actual injected data.
 - Regression example from the design review — the previous cancellation router matched a keyword even inside a question. The new policy accepts an explicit command, asks when the target is ambiguous and never cancels on “Can I cancel?” or “Do not cancel”. See test_no_accidental_writes. This change is separate from the five catalog misses.
 - The [audit](evals/audit.txt) found 120 restaurants, 3,000 dishes, unique original IDs, 25 per restaurant, 111 open. There are 430 zero-spice records despite the dataset README's stated range and two extra rows with matching non-ID fields. Preserved all rows. CSV and JSON agree. The 40 cases contain 13 distinct utterances. The seed uses the supplied JSON only. CSV copies accompany the JSON for comparison.
@@ -132,5 +142,10 @@ python evals/run_evals.py --url https://YOUR-HOST --output evals/live-run.json
 Connect with MCP Inspector or another independent client, confirm that the model-backed run reports `llm` discovery, and record the measured results. Review the AI usage log before submitting. Links lock after submission.
 
 ## AI usage log
+
+The redesign used Codex to review the supplied project and master plan, implement the catalogue and profile flow, and run release checks. OpenAI ImageGen created the brass-bowl biryani and ingredient still life used in the landing artwork. The official catalogue supplies all restaurant and dish facts.
+
+- `frontend/public/ember-biryani.webp` uses the built-in ImageGen prompt “Cinematic restaurant editorial photograph for an original premium Indian food delivery website. Landscape composition, entire shallow blackened brass bowl of fragrant saffron biryani, steamed basmati, roasted paneer, fresh mint and crisp onions, seen from overhead on the right side, surrounded by a few scattered cardamom pods and chili. Strong warm directional tungsten light fades to deep near-black charcoal backdrop at the edges. Rich ember and saffron highlights. No text, no graphics, no people or hands. Refined realistic food styling, tactile, dramatic but legible. Dark background for seamless use in a dark web hero.”
+- `frontend/public/ember-ingredients.webp` uses the built-in ImageGen prompt “Landscape dark editorial food photograph for Twiggy Genie, an original Indian food ordering website. Ingredient still life on a dark worn kitchen slab, shallow bowls with basmati rice, fresh mint, saffron, green cardamom, star anise, a few dried red chillies, and ribbons of sliced onion. Warm sidelight with accent colors of copper and ochre. Refined realistic restaurant photography, generous dark surround and a restrained composition. No text, people, logos, steam effects, or overlay.”
 
 ChatGPT assisted with requirements review, catalog audit, architecture, implementation, tests, debugging and documentation. The food photograph was AI-generated for this project. The student should review, test, and understand the source, then add their own changes and actual deployment evidence before making the competition declaration.

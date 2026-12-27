@@ -38,10 +38,16 @@ class Menu(Input):
     restaurant_id: str = Field(pattern=r"^R\d{3}$")
 
 
+class SwapTarget(Input):
+    dish_id: str = Field(pattern=r"^D\d{4}$")
+    quantity: int = Field(strict=True, ge=1, le=50)
+
+
 class Add(Input):
     dish_id: str = Field(pattern=r"^D\d{4}$")
     quantity: int = Field(1, strict=True, ge=1, le=50)
     replace: bool = False
+    swap: SwapTarget | None = None
     constraints: Search | None = None
 
 
@@ -316,7 +322,17 @@ def change(db, u, a):
             "constraints",
             "Dish does not match the requested filters.",
         )
-        if a.replace:
+        if a.swap:
+            require(
+                not a.replace and a.swap.dish_id != a.dish_id,
+                "swap_target", "Choose a different dish to swap.",
+            )
+            removed = db.execute(
+                "DELETE FROM carts WHERE owner=%s AND dish_id=%s AND quantity=%s RETURNING dish_id",
+                (uid, a.swap.dish_id, a.swap.quantity),
+            ).fetchone()
+            require(removed, "changed", "The dish changed. Review your cart and try again.")
+        elif a.replace:
             db.execute("DELETE FROM carts WHERE owner=%s", (uid,))
         other = db.execute(
             "SELECT 1 FROM carts c JOIN dishes d ON d.id=c.dish_id WHERE owner=%s AND restaurant_id<>%s",
@@ -440,6 +456,7 @@ def execute(uid, name, a):
                 "SELECT * FROM users WHERE id=%s FOR UPDATE", (uid,)
             ).fetchone()
             require(u, "auth", "Session expired.")
+            require(u["setup_complete"], "setup_required", "Complete your food preferences first.")
             if name == "search_restaurants":
                 return search(db, u["profile"], a)
             if name == "get_menu":

@@ -424,3 +424,81 @@ def test_trust_boundaries():
         ).status_code
         == 403
     )
+
+
+def test_catalog_covers_seed_and_keeps_restricted_dishes_visible():
+    from collections import Counter
+    import json
+    from backend.db import ROOT
+
+    seed_restaurants = json.loads((ROOT / "data/restaurants.json").read_text(encoding="utf-8"))
+    seed_dishes = json.loads((ROOT / "data/dishes.json").read_text(encoding="utf-8"))
+    counts = Counter(dish["restaurant_id"] for dish in seed_dishes)
+    with httpx.Client(base_url=URL, trust_env=False, timeout=20) as browser:
+        cities = browser.get("/api/catalog/cities").json()["cities"]
+        assert set(cities) == {restaurant["city"] for restaurant in seed_restaurants}
+        for city in cities:
+            listed = browser.get("/api/catalog/restaurants", params={"city": city}).json()
+            assert {restaurant["id"] for restaurant in listed} == {
+                restaurant["id"] for restaurant in seed_restaurants if restaurant["city"] == city
+            }
+            assert all("description" not in restaurant for restaurant in listed)
+            for restaurant in listed:
+                menu = browser.get(f"/api/catalog/restaurants/{restaurant['id']}/menu").json()
+                assert len(menu["dishes"]) == counts[restaurant["id"]]
+                if not restaurant["is_open"]:
+                    assert all(dish["unavailable_reason"] == "Restaurant closed" for dish in menu["dishes"])
+
+        post(browser, "demo")
+        menu = browser.get("/api/catalog/restaurants/R001/menu").json()
+        assert any(dish["unavailable_reason"] == "Conflicts with your diet or allergens" for dish in menu["dishes"])
+        assert len(menu["dishes"]) == counts["R001"]
+
+
+def test_signup_onboarding_and_city_switch_invalidate_preview():
+    with httpx.Client(base_url=URL, trust_env=False, timeout=20) as browser:
+        post(browser, "signup", email=f"{uuid.uuid4()}@example.org", password=uuid.uuid4().hex)
+        assert not browser.get("/api/account").json()["setup_complete"]
+        assert add(browser)["code"] == "setup_required"
+        assert browser.post("/api/chat", json={"text": "Order dinner"}).status_code == 409
+
+        initial = {"city": "Bengaluru", "diet": "veg", "address": "Test address", "allergens": ["egg"]}
+        browser.put("/api/profile", json=initial).raise_for_status()
+        assert browser.get("/api/account").json()["setup_complete"]
+        assert add(browser)["ok"]
+        confirmation = preview(browser)
+        request = {"city": "Chennai"}
+        first = browser.put("/api/profile/city", json=request).json()
+        assert first["confirmation_required"]
+        assert browser.get("/api/profile").json()["city"] == "Bengaluru"
+
+        assert add(browser)["ok"] is False  # Two servings exceed the default budget.
+        post(browser, "update_cart", dish_id="D0001", quantity=1)
+        stale = browser.put("/api/profile/city", json={
+            **request, "confirmed_revision": first["revision"],
+        }).json()
+        assert stale["confirmation_required"] and stale["revision"] != first["revision"]
+        switched = browser.put("/api/profile/city", json={
+            **request, "confirmed_revision": stale["revision"],
+        }).json()["profile"]
+        assert switched["city"] == "Chennai"
+        assert switched["address"] == "" and switched["allergens"] == ["egg"]
+        assert not post(browser, "view_cart")["cart"]["items"]
+        assert not place(browser, confirmation)["ok"]
+
+
+def test_targeted_swap_preserves_other_lines():
+    customer = client(budget=100000)
+    menu = post(customer, "get_menu", restaurant_id="R001")["dishes"]
+    other, replacement = [dish for dish in menu if dish["id"] != "D0001"][:2]
+    assert add(customer)["ok"]
+    assert post(customer, "add_to_cart", dish_id=other["id"])["ok"]
+
+    args = {"dish_id": replacement["id"], "swap": {"dish_id": "D0001", "quantity": 2}}
+    assert post(customer, "add_to_cart", **args)["code"] == "changed"
+    assert len(post(customer, "view_cart")["cart"]["items"]) == 2
+
+    args["swap"]["quantity"] = 1
+    result = post(customer, "add_to_cart", **args)
+    assert result["ok"]
+    assert {dish["id"] for dish in result["cart"]["items"]} == {other["id"], replacement["id"]}

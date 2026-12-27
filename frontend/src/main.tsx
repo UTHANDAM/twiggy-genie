@@ -9,13 +9,11 @@ import {
   MapPin,
   ChefHat,
   Sparkles,
-  Search,
   Utensils,
   UserRound,
   Clock,
   Star,
   Check,
-  ChevronDown,
   Minus,
   Plus,
   LogOut,
@@ -26,6 +24,8 @@ import {
   ShieldCheck,
   Trash2,
 } from "lucide-react";
+import { Catalog, CityPicker } from "./catalog";
+import { Landing } from "./landing";
 import "./style.css";
 
 type Profile = {
@@ -37,7 +37,7 @@ type Profile = {
   lat: number | null;
   lng: number | null;
 };
-type Dish = {
+export type Dish = {
   name: string;
   id: string;
   price: number;
@@ -111,10 +111,10 @@ async function api(path: string, body?: unknown, method = "POST") {
     throw Error(d.detail || d.message || "Request failed");
   return d;
 }
-function Settings({ p, set }: { p: Profile; set: (p: Profile) => void }) {
+function Settings({ p, set, showCity }: { p: Profile; set: (p: Profile) => void; showCity: boolean }) {
   return (
     <div className="fields">
-      <label>
+      {showCity && <label>
         City
         <select
           value={p.city}
@@ -132,7 +132,7 @@ function Settings({ p, set }: { p: Profile; set: (p: Profile) => void }) {
             <option key={c}>{c}</option>
           ))}
         </select>
-      </label>
+      </label>}
       <label>
         Diet
         <select
@@ -216,9 +216,13 @@ function Brand() {
     </div>
   );
 }
-function Login({ done }: { done: () => void }) {
+function Login({ done, city, cityList, changeCity }: {
+  done: (page?: string) => void;
+  city: string;
+  cityList: string[];
+  changeCity: (city: string) => void;
+}) {
   const [view, go] = useState("home"),
-    [p, set] = useState(empty),
     [error, err] = useState(""),
     [busy, wait] = useState(false),
     [key, save] = useState(""),
@@ -237,67 +241,32 @@ function Login({ done }: { done: () => void }) {
     try {
       const result = await api(path, data);
       if (result.recovery_code) save(result.recovery_code);
-      else done();
+      else {
+        if (path === "demo" && city !== empty.city)
+          await api("profile/city", { city }, "PUT");
+        done(path === "demo" ? "Genie" : undefined);
+      }
     } catch (e) {
       err(String(e));
     } finally {
       wait(false);
     }
   }
+  const picker = <CityPicker city={city} cities={cityList} change={changeCity} />;
   if (view === "home")
-    return (
-      <main className="welcome">
-        <div className="cinema" aria-hidden="true">
-          <div className="platter" />
-          <div className="halo" />
-          {Array.from({ length: 16 }, (_, i) => (
-            <i
-              key={i}
-              style={{
-                left: 41 + ((i * 23) % 58) + "%",
-                bottom: ((i * 31) % 80) + "%",
-                animationDelay: -i * 0.63 + "s",
-              }}
-            />
-          ))}
-        </div>
-        <div className="mast">
-          <Brand />
-          <button onClick={() => move("login")}>
-            Sign in <ArrowRight size={17} />
-          </button>
-        </div>
-        <section className="opening">
-          <div className="kicker">
-            <Sparkles size={16} /> YOUR AI FOOD CONCIERGE
-          </div>
-          <h1>
-            What are
-            <br />
-            you <em>craving?</em>
-          </h1>
-          <p>
-            Tell Genie your tastes, budget and time.
-            <br />
-            Find a meal that fits, then confirm every bite.
-          </p>
-          <div className="start">
-            <button disabled={busy} onClick={() => submit("demo", {})}>
-              {busy ? "Opening…" : "Try Genie"} <ArrowRight size={19} />
-            </button>
-            <button onClick={() => move("join")}>Create account</button>
-          </div>
-          {error && <p role="alert">{error}</p>}
-        </section>
-        <div className="credit">
-          <span>
-            06 cities &nbsp; / &nbsp; 120 restaurants &nbsp; / &nbsp; 3,000
-            dishes
-          </span>
-          <span>One-hour private demo · Simulated orders</span>
-        </div>
+    return <Landing brand={<Brand />} city={picker} browse={() => move("browse")}
+      signIn={() => move("login")} tryGenie={() => submit("demo", {})} busy={busy} error={error} />;
+  if (view === "browse")
+    return <>
+      <header className="public-header">
+        <button aria-label="Twiggy Genie home" onClick={() => move("home")}><Brand /></button>
+        {picker}
+        <button onClick={() => move("login")}>Sign in</button>
+      </header>
+      <main className="public-catalog">
+        <Catalog key={city} city={city} canOrder={false} signIn={() => move("login")} />
       </main>
-    );
+    </>;
   return (
     <main className="login">
       <div className="photo">
@@ -331,7 +300,7 @@ function Login({ done }: { done: () => void }) {
             {key}
           </code>
           <button className="primary">
-            {reset ? "Continue to sign in" : "Continue to Genie"}
+            {reset ? "Continue to sign in" : "Continue to preferences"}
           </button>
         </form>
       ) : (
@@ -345,7 +314,7 @@ function Login({ done }: { done: () => void }) {
             delete data.repeat;
             submit(
               signup ? "signup" : reset ? "recover" : "login",
-              signup ? { ...data, profile: p } : data,
+              data,
             );
           }}
         >
@@ -409,7 +378,6 @@ function Login({ done }: { done: () => void }) {
           <button type="button" onClick={() => toggle(!shown)}>
             {shown ? "Hide password" : "Show password"}
           </button>
-          {signup && <Settings p={p} set={set} />}
           {error && <p role="alert">{error}</p>}
           <button className="primary" disabled={busy}>
             {signup ? "Create account" : reset ? "Reset password" : "Sign in"}{" "}
@@ -617,33 +585,36 @@ function App() {
     [text, write] = useState(""),
     [busy, wait] = useState(false),
     [trace, show] = useState<string[]>([]),
-    [hits, results] = useState<Dish[]>([]),
     [drawer, open] = useState(false),
     [mode, model] = useState(""),
-    [filter, filters] = useState({
-      query: "",
-      cuisine: "",
-      max_price: "",
-      max_eta: "",
-      min_rating: "",
-    });
+    [ready, setReady] = useState(false),
+    [guestCity, setGuestCity] = useState(() => {
+      const saved = localStorage.getItem("twiggy-city") ?? "";
+      return cities.includes(saved) ? saved : empty.city;
+    }),
+    [cityList, setCityList] = useState(cities),
+    [cityChange, confirmCity] = useState<{ city: string; revision: number }>();
   const bottom = useRef<HTMLDivElement>(null);
   const refresh = async () => {
     const r = await api("view_cart", {});
     cartSet(r.cart);
   };
-  const load = async () => {
+  const load = async (next = "Genie") => {
     try {
-      const value = await api("profile");
+      const account = await api("account");
+      const value = account.profile as Profile;
       set(value);
-      editP(value);
-      await refresh();
+      setReady(account.setup_complete);
+      editP(account.setup_complete ? value : { ...value, city: guestCity });
+      go(account.setup_complete ? next : "Profile");
+      if (account.setup_complete) await refresh().catch((e) => err(String(e)));
     } catch {
       set(null);
     }
   };
   useEffect(() => {
-    load();
+    void load();
+    api("catalog/cities").then((result) => setCityList(result.cities)).catch(() => {});
     const escape = (event: KeyboardEvent) => {
       if (event.key === "Escape") open(false);
     };
@@ -651,7 +622,7 @@ function App() {
     return () => window.removeEventListener("keydown", escape);
   }, []);
   useEffect(() => {
-    if (!p) return;
+    if (!p || !ready) return;
     const source = new EventSource("/api/orders/stream");
     source.onmessage = (e) => orderSet(JSON.parse(e.data));
     const timer = setInterval(() => refresh().catch(() => {}), 10000);
@@ -659,12 +630,12 @@ function App() {
       source.close();
       clearInterval(timer);
     };
-  }, [p]);
+  }, [p, ready]);
   useEffect(() => {
     bottom.current?.scrollIntoView({ block: "nearest" });
   }, [messages, trace]);
   const send = async (q: string) => {
-    if (!q.trim() || busy) return;
+    if (!q.trim() || busy || !ready || cityChange) return;
     wait(true);
     err("");
     go("Genie");
@@ -753,23 +724,37 @@ function App() {
         { message: "Cart updated. Review it again before ordering." },
       ]);
     });
-  const search = () =>
-    act(async () => {
-      const args = Object.fromEntries(
-        Object.entries(filter).filter(([, v]) => v),
-      );
-      results((await api("search_restaurants", { ...args, limit: 30 })).dishes);
+  const switchCity = (city: string, revision?: number) => {
+    if (!ready) {
+      editP({ ...edit, city, address: "", lat: null, lng: null });
+      return;
+    }
+    void act(async () => {
+      const result = await api("profile/city", { city, confirmed_revision: revision }, "PUT");
+      if (result.confirmation_required) {
+        confirmCity({ city, revision: result.revision });
+        return;
+      }
+      confirmCity(undefined);
+      set(result.profile);
+      editP(result.profile);
+      update([]);
+      show([]);
+      open(false);
+      await refresh();
     });
-  useEffect(() => {
-    if (page === "Explore" && p) search();
-  }, [page, p]);
+  };
   if (p === undefined)
     return (
       <main className="loading">
         <Brand />
       </main>
     );
-  if (!p) return <Login done={load} />;
+  if (!p) return <Login done={load} city={guestCity} cityList={cityList}
+    changeCity={(city) => {
+      localStorage.setItem("twiggy-city", city);
+      setGuestCity(city);
+    }} />;
   const preview = messages.at(-1)?.action;
   const nav = [
     ["Genie", MessageCircle],
@@ -777,12 +762,13 @@ function App() {
     ["Orders", NotebookText],
     ["Profile", UserRound],
   ] as const;
+  const visibleNav = ready ? nav : nav.filter(([name]) => name === "Explore" || name === "Profile");
   return (
     <>
       <header>
         <Brand />
         <nav>
-          {nav.map(([name, Icon]) => (
+          {visibleNav.map(([name, Icon]) => (
             <button
               key={name}
               className={page === name ? "selected" : ""}
@@ -797,15 +783,12 @@ function App() {
             </button>
           ))}
         </nav>
-        <button className="location" onClick={() => go("Profile")}>
-          <MapPin size={16} />
-          {p.city}
-          <ChevronDown size={14} />
-        </button>
-        <button className="mobilecart" onClick={() => open(!drawer)}>
+        <CityPicker city={ready ? p.city : edit.city} cities={cityList}
+          disabled={busy || !!cityChange} change={switchCity} />
+        {ready && <button className="mobilecart" aria-label="Open cart" onClick={() => open(!drawer)}>
           <ShoppingBag size={19} />
           {cart?.items.length}
-        </button>
+        </button>}
         <button
           title="Sign out"
           aria-label="Sign out"
@@ -819,8 +802,13 @@ function App() {
           <LogOut size={18} />
         </button>
       </header>
-      <main className="layout">
+      <main className={ready ? "layout" : "layout account-setup"}>
         <section className="content">
+          {cityChange && <div className="city-confirm" role="group" aria-label="Confirm city change">
+            <p>Switch to {cityChange.city}? This clears your cart and any pending order preview.</p>
+            <button disabled={busy} onClick={() => confirmCity(undefined)}>Keep {p.city}</button>
+            <button disabled={busy} onClick={() => switchCity(cityChange.city, cityChange.revision)}>Clear cart and switch</button>
+          </div>}
           {error && (
             <div role="alert">
               {error}{" "}
@@ -829,7 +817,7 @@ function App() {
               </button>
             </div>
           )}
-          {page === "Genie" && (
+          {page === "Genie" && ready && (
             <>
               <div className="chat">
                 {!messages.length && (
@@ -876,7 +864,7 @@ function App() {
                     {!!m.tools?.length && (
                       <details>
                         <summary>{m.tools.length} tool calls</summary>
-                        {m.tools.join(" → ")}
+                        {m.tools.map((name) => name.replaceAll("_", " ")).join(" → ")}
                       </details>
                     )}
                     {m.dishes?.map((d) => (
@@ -977,82 +965,18 @@ function App() {
           )}
           {page === "Explore" && (
             <>
-              <h2>Explore {p.city}</h2>
-              <form
-                className="filters"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  search();
-                }}
-              >
-                <input
-                  aria-label="Dish name"
-                  value={filter.query}
-                  onChange={(e) =>
-                    filters({ ...filter, query: e.target.value })
-                  }
-                  placeholder="Search for a dish"
-                />
-                <select
-                  aria-label="Cuisine"
-                  value={filter.cuisine}
-                  onChange={(e) =>
-                    filters({ ...filter, cuisine: e.target.value })
-                  }
-                >
-                  <option value="">All cuisines</option>
-                  {[
-                    "South Indian",
-                    "North Indian",
-                    "Street Food",
-                    "Chinese",
-                    "Healthy",
-                    "Biryani",
-                    "Seafood",
-                    "Desserts",
-                  ].map((c) => (
-                    <option key={c}>{c}</option>
-                  ))}
-                </select>
-                {(["max_price", "max_eta", "min_rating"] as const).map(
-                  (k, i) => (
-                    <input
-                      key={k}
-                      type="number"
-                      min="1"
-                      step={i === 2 ? 0.1 : 1}
-                      max={i === 2 ? 5 : undefined}
-                      aria-label={k}
-                      placeholder={["Max ₹", "Max minutes", "Min rating"][i]}
-                      value={filter[k]}
-                      onChange={(e) =>
-                        filters({ ...filter, [k]: e.target.value })
-                      }
-                    />
-                  ),
-                )}
-                <button className="primary">
-                  <Search size={16} />
-                  Search
-                </button>
-              </form>
-              {hits.length === 0 && !busy && (
-                <p>No matches. Try another dish or filter.</p>
-              )}
-              {hits.map((d) => (
-                <Item
-                  key={d.id}
-                  d={d}
-                  add={() =>
-                    act(async () => {
-                      cartSet(
-                        (await api("add_to_cart", { dish_id: d.id })).cart,
-                      );
-                      open(true);
-                    })
-                  }
-                />
-              ))}
+              {!ready && <button className="back-link" onClick={() => go("Profile")}>
+                Complete your food preferences to order <ArrowRight size={16} />
+              </button>}
+              <Catalog key={ready ? p.city : edit.city} city={ready ? p.city : edit.city}
+                canOrder={ready} busy={busy || !!cityChange} add={(dish) => {
+                  void act(async () => {
+                    const result = await api("add_to_cart", { dish_id: dish.id });
+                    cartSet(result.cart);
+                    update((m) => [...m, { message: dish.name + " added. Review your cart before ordering." }]);
+                    open(true);
+                  });
+                }} />
             </>
           )}
           {page === "Orders" && (
@@ -1069,6 +993,7 @@ function App() {
                   <Summary c={o} />
                   {["PLACED", "ACCEPTED"].includes(o.status) && (
                     <button
+                      disabled={busy}
                       onClick={() =>
                         act(async () => {
                           const r = await api("cancel_order", {
@@ -1091,30 +1016,30 @@ function App() {
           )}
           {page === "Profile" && (
             <>
-              <h2>Food preferences</h2>
+              <h2>{ready ? "Food preferences" : "Set up your food preferences"}</h2>
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
                   act(async () => {
                     const v = await api("profile", edit, "PUT");
                     set(v);
+                    editP(v);
+                    setReady(true);
                     update([]);
                     await refresh();
                     go("Genie");
                   });
                 }}
               >
-                <Settings p={edit} set={editP} />
-                <p>
-                  Saving clears your cart and active preview. Without
-                  coordinates, ETA uses the city centre.
-                </p>
-                <button className="primary">Save preferences</button>
+                <Settings p={edit} set={editP} showCity={!ready} />
+                {ready && <p>Saving clears your cart and active preview.</p>}
+                <p>Delivery estimates use the city centre when coordinates are blank.</p>
+                <button className="primary" disabled={busy}>Save preferences</button>
               </form>
             </>
           )}
         </section>
-        <aside className={drawer ? "open" : ""}>
+        {ready && <aside className={drawer ? "open" : ""}>
           <div className="top">
             <h2>
               <ShoppingBag size={23} /> Your cart
@@ -1200,7 +1125,7 @@ function App() {
               </small>
             </div>
           </footer>
-        </aside>
+        </aside>}
       </main>
     </>
   );

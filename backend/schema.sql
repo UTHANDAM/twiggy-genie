@@ -8,6 +8,7 @@ CREATE TABLE IF NOT EXISTS dishes (
  veg_type text NOT NULL, jain_friendly boolean NOT NULL, spice_level integer NOT NULL,
  allergens text[] NOT NULL, price integer NOT NULL CHECK(price>0), prep_minutes integer NOT NULL, rating numeric NOT NULL
 );
+CREATE INDEX IF NOT EXISTS restaurants_city ON restaurants(city, rating DESC, id);
 CREATE INDEX IF NOT EXISTS menu_idx ON dishes(restaurant_id);
 CREATE TABLE IF NOT EXISTS users (
  id uuid PRIMARY KEY, email text UNIQUE, password_hash text, profile jsonb NOT NULL,
@@ -31,6 +32,7 @@ CREATE TABLE IF NOT EXISTS orders (
 );
 CREATE INDEX IF NOT EXISTS orders_owner ON orders(owner,placed DESC);
 ALTER TABLE users ADD COLUMN IF NOT EXISTS display_name text;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS setup_complete boolean NOT NULL DEFAULT true;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS recovery_hash text;
 CREATE INDEX IF NOT EXISTS session_owner ON sessions(owner);
 CREATE INDEX IF NOT EXISTS preview_owner ON previews(owner);

@@ -524,11 +524,16 @@ async def decide(uid, text, call, session, q, session_key):
             return say("cart", "Your cart is empty.", cart=result.cart.model_dump())
         user = await run_in_threadpool(context, uid)
         return await preview(await call("preview_order"))
-    if re.search("swap|replace|less spicy|instead", s):
+    old = None
+    if re.search(r"\b(?:swap|replace|less spicy|instead)\b", s):
         c = (await call("view_cart")).cart
-        if len(c.items) != 1:
+        target, _, _ = re.sub(r"^.*?\b(?:swap|replace)\s+", "", s).partition(" with ")
+        target = re.split(r"\s+(?:for|to)\s+", target, maxsplit=1)[0].removeprefix("the ")
+        matches = [item for item in c.items if target and target in item.name.lower()]
+        candidates = matches or c.items
+        if len(candidates) != 1:
             return say("ask", "Which dish should I replace?")
-        old = c.items[0]
+        old = candidates[0]
         if "less spicy" in s:
             if old.spice_level == 0:
                 return say(
@@ -551,10 +556,12 @@ async def decide(uid, text, call, session, q, session_key):
             args["diet"] = prior["diet"]
         if prior.get("veg"):
             args["veg"] = True
-        if " with " in s:
-            args.update(
-                {k: v for k, v in parse(s.split(" with ")[-1]).items() if k == "query"}
-            )
+        replacement = re.split(r"\s+(?:with|for)\s+", s, maxsplit=1)
+        if len(replacement) == 2:
+            args.pop("query", None)
+            replacement_query = parse(replacement[1]).get("query")
+            if replacement_query:
+                args["query"] = replacement_query
     if re.search(
         r"\b(?:add|order|choose|select|take|first|second|third)\b", s
     ) and ctx.get("options"):
@@ -648,6 +655,8 @@ async def decide(uid, text, call, session, q, session_key):
     args.setdefault("max_total", p["budget"])
     f = Search.model_validate(args)
     res = await call("search_restaurants", **f.model_dump())
+    if old:
+        res.dishes = [dish for dish in res.dishes if dish.id != old.id]
     if not res.dishes:
         label = f.restaurant_name or f.query or f.cuisine or "food"
         return say(
@@ -679,7 +688,7 @@ async def decide(uid, text, call, session, q, session_key):
         "add_to_cart",
         dish_id=d.id,
         quantity=f.quantity,
-        replace=bool(re.search("swap|replace|less spicy|instead", s)),
+        **({"swap": {"dish_id": old.id, "quantity": old.quantity}} if old else {}),
         constraints=f.model_dump(),
     )
     user = await run_in_threadpool(context, uid)

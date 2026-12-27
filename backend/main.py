@@ -1,4 +1,4 @@
-import secrets, os, asyncio, time
+import secrets, os, asyncio, time, json
 from collections import defaultdict, deque
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException, Request, Depends, Response
@@ -7,11 +7,12 @@ from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 from pydantic import Field, BaseModel, ValidationError
 from psycopg.types.json import Jsonb
-from .db import Profile, register, login, seed, identity, connect, digest, ROOT
+from .db import CITIES, Profile, register, login, seed, identity, connect, digest, ROOT
 from .commerce import execute, history, Result
 from .tools import mcp, Bearer, TOOLS, local_names, public_names
 from .agent import chat
 from .group import issue, guest, Link, Choice
+from .catalog import router as catalog_router
 
 mcp_http = mcp.streamable_http_app()
 
@@ -25,6 +26,7 @@ async def lifespan(app):
 
 app = FastAPI(title="Twiggy Genie", lifespan=lifespan)
 limits = defaultdict(deque)
+app.include_router(catalog_router)
 
 
 @app.middleware("http")
@@ -119,7 +121,7 @@ class Login(BaseModel):
 
 class Signup(Login):
     name: str | None = Field(None, min_length=1, max_length=80, pattern=r"\S")
-    profile: Profile
+    profile: Profile | None = None
 
 
 def session(response, t):
@@ -215,11 +217,63 @@ def profile(uid=Depends(user)):
 def update(body: Profile, uid=Depends(user)):
     with connect() as db:
         db.execute(
-            "UPDATE users SET profile=%s,revision=revision+1,context='{}' WHERE id=%s",
+            "UPDATE users SET profile=%s,setup_complete=true,revision=revision+1,context='{}' WHERE id=%s",
             (Jsonb(body.model_dump()), uid),
         )
-        db.execute("DELETE FROM carts WHERE owner=%s", (uid,))
+        clear_checkout(db, uid)
     return body
+
+
+
+def account_state(uid):
+    with connect() as db:
+        return db.execute(
+            "SELECT setup_complete FROM users WHERE id=%s", (uid,)
+        ).fetchone()["setup_complete"]
+
+
+@app.get("/api/account")
+def account(uid=Depends(user)):
+    with connect() as db:
+        return db.execute(
+            "SELECT profile, setup_complete FROM users WHERE id=%s", (uid,)
+        ).fetchone()
+
+
+class CityChange(BaseModel):
+    city: str = Field(min_length=1, max_length=40)
+    confirmed_revision: int | None = Field(None, ge=0)
+
+
+def clear_checkout(db, uid):
+    for table in ("carts", "previews", "invites"):
+        db.execute(f"DELETE FROM {table} WHERE owner=%s", (uid,))
+
+
+@app.put("/api/profile/city")
+def switch_city(body: CityChange, uid=Depends(user)):
+    city = body.city.strip().title()
+    if city not in CITIES:
+        raise HTTPException(422, "Choose a supported city.")
+    with connect() as db:
+        row = db.execute(
+            "SELECT profile, revision FROM users WHERE id=%s FOR UPDATE", (uid,)
+        ).fetchone()
+        profile = row["profile"]
+        if city == profile["city"]:
+            return {"profile": profile}
+        has_items = db.execute(
+            "SELECT 1 FROM carts WHERE owner=%s LIMIT 1", (uid,)
+        ).fetchone()
+        if has_items and body.confirmed_revision != row["revision"]:
+            return {"confirmation_required": True, "revision": row["revision"]}
+        profile.update(city=city, address="", lat=None, lng=None)
+        db.execute(
+            "UPDATE users SET profile=%s,revision=revision+1,context='{}' WHERE id=%s",
+            (Jsonb(profile), uid),
+        )
+        clear_checkout(db, uid)
+        return {"profile": profile}
 
 
 @app.get("/api/orders")
@@ -266,9 +320,6 @@ def route(name, model):
 for name, (model, _) in TOOLS.items():
     route(name, model)
 
-import json
-
-
 class Message(BaseModel):
     text: str = Field(
         min_length=1,
@@ -278,6 +329,9 @@ class Message(BaseModel):
 
 @app.post("/api/chat")
 async def ask(body: Message, req: Request, uid=Depends(user)):
+    if not await run_in_threadpool(account_state, uid):
+        raise HTTPException(409, "Complete your food preferences first.")
+
     async def events():
         try:
             async for event in chat(uid, token(req), body.text.strip()):

@@ -105,7 +105,7 @@ TOOLS = {
     ),
     "add_to_cart": (
         Add,
-        "Add dish_id and quantity. Set replace only when requested. Pass constraints from the search.",
+        "Add dish_id and quantity. To swap one line, supply swap.dish_id and its current quantity. Set replace only if asked to replace the whole cart. Pass constraints from the search.",
     ),
     "update_cart": (Edit, "Set absolute quantity; zero removes the dish."),
     "view_cart": (Empty, "Show current cart, total, budget and ETA."),
