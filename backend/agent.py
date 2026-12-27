@@ -684,6 +684,13 @@ async def decide(uid, text, call, session, q, session_key):
             args["query"] = cleaned
         else:
             args.pop("query", None)
+    if args.get("cuisine"):
+        valid_cuisines = {
+            "south indian", "north indian", "street food", "chinese",
+            "healthy", "biryani", "seafood", "dessert", "desserts",
+        }
+        if args["cuisine"].strip().lower() not in valid_cuisines:
+            args.pop("cuisine", None)
     if (
         not args
         and proposal.get("question")
