@@ -1,6 +1,6 @@
 """Genie: a constrained MCP tool loop. Model proposals never confer checkout authority."""
 
-import os, re, json, asyncio
+import os, re, json, asyncio, time
 import httpx
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
@@ -44,7 +44,7 @@ def parse(text):
     if eta:
         args["max_eta"] = int(eta[1])
     qty = re.search(
-        r"\b(\d{1,2}|one|two|three|four|five|ten|do|teen)\b(?!\s*(?:minutes?|mins?|rupees?|rs|rating))",
+        r"\b(\d{1,2}|one|two|three|four|five|ten|ek|do|teen|chaar|paanch|das)\b(?!\s*(?:minutes?|mins?|rupees?|rs|rating))",
         s,
     )
     if qty and (
@@ -61,8 +61,12 @@ def parse(text):
             "four": 4,
             "five": 5,
             "ten": 10,
+            "ek": 1,
             "do": 2,
             "teen": 3,
+            "chaar": 4,
+            "paanch": 5,
+            "das": 10,
         }.get(qty[1], int(qty[1]) if qty[1].isdigit() else 1)
     if "jain" in s:
         args["diet"] = "jain"
@@ -79,7 +83,7 @@ def parse(text):
     elif "light" in s:
         args["max_spice"] = 3
     if re.search(
-        "allerg|without|avoid|no |free|can.t eat|exclude|not eat|nahi|mat ", s
+        "allerg|without|avoid|no |free|can.t eat|exclude|not eat|nahi|mat |bina ", s
     ):
         aliases = {
             "peanut": "peanut|groundnut",
@@ -256,6 +260,37 @@ async def propose(text, profile, ctx, tools):
         return {}, "fallback", {}
 
 
+def summarize_tool(name, obj):
+    """Short redacted outcome summary for the visible tool trace (never secrets or descriptions)."""
+    if not obj.ok:
+        return (obj.message or obj.code or "Blocked")[:90]
+    if name == "search_restaurants":
+        n = len(obj.dishes or [])
+        r = len(obj.restaurants or [])
+        return f"{n} matching dishes across {r} restaurants" if n else "No matching dishes"
+    if name == "get_menu":
+        n = len(obj.dishes or [])
+        return f"{n} profile-compatible dishes"
+    if name in ("add_to_cart", "update_cart", "view_cart"):
+        c = obj.cart
+        if not c or not c.items:
+            return "Cart is empty"
+        count = sum(i.quantity for i in c.items)
+        return f"{count} item{'s' if count != 1 else ''} · ₹{c.total:,} · {c.eta_minutes} min"
+    if name == "preview_order":
+        c = obj.cart
+        note = " · 2nd approval needed" if c and c.requires_second_confirmation else ""
+        return f"Preview ₹{c.total:,}{note}" if c else "Preview ready"
+    if name == "place_order":
+        if obj.order:
+            return f"Order {obj.order.status.replace('_', ' ').lower()} · ₹{obj.order.total:,}"
+        return "2nd confirmation issued (> ₹2,000)"
+    if name in ("track_order", "cancel_order"):
+        if obj.order:
+            return f"Status: {obj.order.status.replace('_', ' ').lower()}"
+    return "Done"
+
+
 async def chat(uid, token, text):
     q = asyncio.Queue()
 
@@ -279,11 +314,31 @@ async def chat(uid, token, text):
                     await session.initialize()
 
                     async def call(name, **args):
-                        await q.put({"type": "tool", "name": name})
+                        await q.put({"type": "tool_start", "name": name})
+                        t0 = time.perf_counter()
                         res = await session.call_tool(name, args)
+                        ms = round((time.perf_counter() - t0) * 1000, 1)
                         if res.isError:
+                            await q.put(
+                                {
+                                    "type": "tool",
+                                    "name": name,
+                                    "ok": False,
+                                    "ms": ms,
+                                    "summary": "Invalid item or quantity",
+                                }
+                            )
                             raise Rule("tool", "Check the requested item or quantity.")
                         obj = Result.model_validate(res.structuredContent)
+                        await q.put(
+                            {
+                                "type": "tool",
+                                "name": name,
+                                "ok": obj.ok,
+                                "ms": ms,
+                                "summary": summarize_tool(name, obj),
+                            }
+                        )
                         if not obj.ok:
                             raise Rule(obj.code, obj.message)
                         return obj
@@ -357,6 +412,11 @@ async def decide(uid, text, call, session, q, session_key):
         "yes please",
         "yes place order",
         "yes, place the order",
+        "yes place the order",
+        "yes place it",
+        "yes, place it",
+        "yes go ahead",
+        "yes, go ahead",
         "confirm",
         "confirm order",
         "haan",
@@ -364,6 +424,8 @@ async def decide(uid, text, call, session, q, session_key):
         "yes confirm",
         "yes, please",
         "yes, confirm",
+        "yes confirm order",
+        "yes, confirm order",
     ):
         if not ctx.get("pending") or ctx.get("pending_session") != session_key:
             return say(
@@ -478,18 +540,18 @@ async def decide(uid, text, call, session, q, session_key):
             {"avoid": args["exclude_allergens"], "options": []},
         )
         return say("ask", "Which dish should I look for with that exclusion?")
-    if re.search(r"\b(?:allergic|allergy|allergies|intolerant)\b", s) and not args.get(
-        "exclude_allergens"
-    ):
-        return say("ask", "Which ingredient should I exclude?")
     if re.search(
-        r"\b(?:no|without|avoid) (?:onions?|garlic|sesame|mustard|coconut|tomatoes?|sugar|meat|fish)\b",
+        r"\b(?:no|without|avoid|bina|exclude) (?:onions?|garlic|sesame|mustard|coconut|tomatoes?|sugar|meat|fish|sulfites?|corn|msg|celery)\b|\b(?:allergic|allergy|intolerant)\s+(?:to\s+)?(?:onions?|garlic|sesame|mustard|coconut|tomatoes?|sugar|sulfites?|corn|msg|celery)\b",
         s,
     ):
         return say(
             "blocked",
             "The catalog cannot verify that ingredient restriction. I won’t add a dish.",
         )
+    if re.search(r"\b(?:allergic|allergy|allergies|intolerant)\b", s) and not args.get(
+        "exclude_allergens"
+    ):
+        return say("ask", "Which ingredient should I exclude?")
     if "vegan" in s:
         return say(
             "blocked",
@@ -563,13 +625,13 @@ async def decide(uid, text, call, session, q, session_key):
             if replacement_query:
                 args["query"] = replacement_query
     if re.search(
-        r"\b(?:add|order|choose|select|take|first|second|third)\b", s
+        r"\b(?:add|order|choose|select|take|first|second|third|1st|2nd|3rd)\b", s
     ) and ctx.get("options"):
         ids = ctx["options"]
-        option = re.search(r"\b(d\d{4}|first|second|third)\b", s)
+        option = re.search(r"\b(d\d{4}|first|second|third|1st|2nd|3rd)\b", s)
         if option:
             key = option[0]
-            idx = {"first": 0, "second": 1, "third": 2}.get(key)
+            idx = {"first": 0, "1st": 0, "second": 1, "2nd": 1, "third": 2, "3rd": 2}.get(key)
             if idx is not None and idx >= len(ids):
                 return say("ask", "Which listed option would you like?")
             dish_id = ids[idx] if idx is not None else key.upper()

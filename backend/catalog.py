@@ -17,6 +17,7 @@ class CatalogRestaurant(BaseModel):
     rating: float
     is_open: bool
     price_band: int
+    dish_count: int = 0
 
 
 class CatalogDish(Dish):
@@ -36,6 +37,13 @@ def cities():
     return {"cities": sorted(CITIES)}
 
 
+def _request_token(request: Request) -> str:
+    header = request.headers.get("authorization")
+    if header:
+        return header[7:] if header.lower().startswith("bearer ") else ""
+    return request.cookies.get("twiggy", "")
+
+
 @router.get("/restaurants", response_model=list[CatalogRestaurant])
 def restaurants(city: str = Query(max_length=40)):
     city = city.strip().title()
@@ -43,18 +51,22 @@ def restaurants(city: str = Query(max_length=40)):
         raise HTTPException(422, "Choose a supported city.")
     with connect() as db:
         return db.execute(
-            f"SELECT {RESTAURANT_FIELDS} FROM restaurants "
-            "WHERE city=%s ORDER BY is_open DESC, rating DESC, name, id",
+            "SELECT r.id, r.name, r.cuisine, r.city, r.rating, r.is_open, r.price_band, "
+            "count(d.id)::int AS dish_count "
+            "FROM restaurants r LEFT JOIN dishes d ON d.restaurant_id = r.id "
+            "WHERE r.city=%s GROUP BY r.id ORDER BY r.is_open DESC, r.rating DESC, r.name, r.id",
             (city,),
         ).fetchall()
 
 
 @router.get("/restaurants/{restaurant_id}/menu", response_model=CatalogMenu)
 def menu(restaurant_id: str, request: Request):
-    uid = identity(request.cookies.get("twiggy", ""))
+    uid = identity(_request_token(request))
     with connect() as db:
         restaurant = db.execute(
-            f"SELECT {RESTAURANT_FIELDS}, lat, lng FROM restaurants WHERE id=%s",
+            "SELECT r.id, r.name, r.cuisine, r.city, r.rating, r.is_open, r.price_band, "
+            "r.lat, r.lng, (SELECT count(*)::int FROM dishes WHERE restaurant_id=r.id) AS dish_count "
+            "FROM restaurants r WHERE r.id=%s",
             (restaurant_id,),
         ).fetchone()
         if not restaurant:

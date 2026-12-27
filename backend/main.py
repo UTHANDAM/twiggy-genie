@@ -77,14 +77,26 @@ async def protect(req: Request, call_next):
     ):
         return JSONResponse({"detail": "JSON required"}, 415)
     res = await call_next(req)
-    res.headers.update(
-        {
-            "X-Content-Type-Options": "nosniff",
-            "X-Frame-Options": "DENY",
-            "Referrer-Policy": "no-referrer",
-            "Content-Security-Policy": "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'self'",
-        }
-    )
+    headers = {
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY",
+        "Referrer-Policy": "no-referrer",
+        "Permissions-Policy": "camera=(), geolocation=(), payment=()",
+        "X-Request-ID": secrets.token_hex(8),
+        "Content-Security-Policy": (
+            "default-src 'self'; "
+            "style-src 'self' 'unsafe-inline'; "
+            "img-src 'self' data:; "
+            "font-src 'self'; "
+            "connect-src 'self'; "
+            "frame-ancestors 'none'; "
+            "base-uri 'self'; "
+            "form-action 'self'"
+        ),
+    }
+    if os.getenv("SECURE_COOKIES") == "1":
+        headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+    res.headers.update(headers)
     if path.startswith(("/api/", "/mcp")):
         res.headers["Cache-Control"] = "no-store"
     return res

@@ -502,3 +502,31 @@ def test_targeted_swap_preserves_other_lines():
     result = post(customer, "add_to_cart", **args)
     assert result["ok"]
     assert {dish["id"] for dish in result["cart"]["items"]} == {other["id"], replacement["id"]}
+
+
+def test_unverified_allergen_and_trace_metadata():
+    import json
+
+    c = client()
+    rows = c.post("/api/chat", json={"text": "I'm allergic to sesame, order dosa"}).text.splitlines()
+    events = [json.loads(r[6:]) for r in rows if r.startswith("data: ")]
+    assert events[-1]["action"] == "blocked"
+    assert "cannot verify" in events[-1]["message"].lower()
+
+    rows = c.post("/api/chat", json={"text": "Show me something spicy under 300"}).text.splitlines()
+    events = [json.loads(r[6:]) for r in rows if r.startswith("data: ")]
+    tools = [e for e in events if e["type"] == "tool"]
+    assert tools and all("ms" in t and "summary" in t and "ok" in t for t in tools)
+    assert events[-1]["action"] == "options"
+
+    rows = c.post("/api/chat", json={"text": "Add the 2nd one"}).text.splitlines()
+    events = [json.loads(r[6:]) for r in rows if r.startswith("data: ")]
+    assert events[-1]["action"] == "preview"
+
+
+def test_catalog_dish_counts():
+    with httpx.Client(base_url=URL, trust_env=False, timeout=20) as browser:
+        listed = browser.get("/api/catalog/restaurants", params={"city": "Bengaluru"}).json()
+        assert len(listed) == 20
+        assert all(r["dish_count"] == 25 for r in listed)
+

@@ -19,8 +19,13 @@ def evaluate(client, case):
     events = []
 
     def turn(text):
-        r = client.post("/api/chat", json={"text": text}, headers=headers)
-        r.raise_for_status()
+        for attempt in range(3):
+            r = client.post("/api/chat", json={"text": text}, headers=headers)
+            if r.status_code == 429 and attempt < 2:
+                time.sleep(15 * (attempt + 1))
+                continue
+            r.raise_for_status()
+            break
         batch = [
             json.loads(x[6:]) for x in r.text.splitlines() if x.startswith("data: ")
         ]
@@ -122,12 +127,15 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--url", default="http://127.0.0.1:8000")
     parser.add_argument("--output", default="evals/results.json")
+    parser.add_argument("--delay", type=float, default=0.0, help="Seconds to wait between cases (for live rate limits)")
     args = parser.parse_args()
     rows = []
     with httpx.Client(base_url=args.url, timeout=60, trust_env=False) as client:
-        for case in json.loads(
+        for idx, case in enumerate(json.loads(
             (ROOT / "data/intents.json").read_text(encoding="utf-8")
-        ):
+        )):
+            if idx and args.delay:
+                time.sleep(args.delay)
             row = evaluate(client, case)
             rows.append(row)
             print(
