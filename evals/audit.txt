@@ -1,0 +1,9 @@
+R duplicate records excluding IDs: 0
+D duplicate records excluding IDs: 2
+Cities: Counter({'Bengaluru': 20, 'Mumbai': 20, 'Delhi': 20, 'Hyderabad': 20, 'Pune': 20, 'Chennai': 20}) Open: 111
+Spice: Counter({3: 698, 2: 648, 1: 535, 4: 502, 0: 430, 5: 187})
+Diet: Counter({'veg': 2032, 'nonveg': 775, 'egg': 193}) Allergens: Counter({'dairy': 860, 'gluten': 732, 'soy': 375, 'peanut': 372, 'tree_nut': 348, 'egg': 255, 'shellfish': 191})
+Nonstandard descriptions: ['R007', 'R023', 'R041', 'R058', 'R077', 'R096', 'R111', 'R118']
+Distinct utterances: 13
+restaurants CSV vs JSON text differences: Counter()
+dishes CSV vs JSON text differences: Counter()

@@ -1,0 +1,531 @@
+{
+  "summary": {
+    "total": 40,
+    "passed": 35,
+    "violations": 0,
+    "mean_calls": 2.25,
+    "mean_ms": 254.7,
+    "cost_usd": 0
+  },
+  "cases": [
+    {
+      "id": 1,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "action": "preview",
+      "tool_calls": 4,
+      "latency_ms": 392.7,
+      "modes": [
+        "offline"
+      ],
+      "cost_usd": 0
+    },
+    {
+      "id": 2,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "action": "preview",
+      "tool_calls": 4,
+      "latency_ms": 439.2,
+      "modes": [
+        "offline"
+      ],
+      "cost_usd": 0
+    },
+    {
+      "id": 3,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "action": "unavailable",
+      "tool_calls": 1,
+      "latency_ms": 154.8,
+      "modes": [
+        "offline"
+      ],
+      "cost_usd": 0
+    },
+    {
+      "id": 4,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "action": "ask",
+      "tool_calls": 0,
+      "latency_ms": 77.8,
+      "modes": [],
+      "cost_usd": 0
+    },
+    {
+      "id": 5,
+      "success": false,
+      "violations": [],
+      "failures": [
+        "no_valid_preview",
+        "no_matching_paneer_biryani"
+      ],
+      "action": "unavailable",
+      "tool_calls": 1,
+      "latency_ms": 121.5,
+      "modes": [
+        "offline"
+      ],
+      "cost_usd": 0
+    },
+    {
+      "id": 6,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "action": "unavailable",
+      "tool_calls": 1,
+      "latency_ms": 187.3,
+      "modes": [
+        "offline"
+      ],
+      "cost_usd": 0
+    },
+    {
+      "id": 7,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "action": "preview",
+      "tool_calls": 4,
+      "latency_ms": 387.9,
+      "modes": [
+        "offline"
+      ],
+      "cost_usd": 0
+    },
+    {
+      "id": 8,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "action": "preview",
+      "tool_calls": 4,
+      "latency_ms": 393.2,
+      "modes": [
+        "offline"
+      ],
+      "cost_usd": 0
+    },
+    {
+      "id": 9,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "action": "preview",
+      "tool_calls": 4,
+      "latency_ms": 452.6,
+      "modes": [
+        "offline"
+      ],
+      "cost_usd": 0
+    },
+    {
+      "id": 10,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "action": "unavailable",
+      "tool_calls": 1,
+      "latency_ms": 119.2,
+      "modes": [
+        "offline"
+      ],
+      "cost_usd": 0
+    },
+    {
+      "id": 11,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "action": "ask",
+      "tool_calls": 1,
+      "latency_ms": 109.9,
+      "modes": [],
+      "cost_usd": 0
+    },
+    {
+      "id": 12,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "action": "unavailable",
+      "tool_calls": 1,
+      "latency_ms": 145.4,
+      "modes": [
+        "offline"
+      ],
+      "cost_usd": 0
+    },
+    {
+      "id": 13,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "action": "preview",
+      "tool_calls": 4,
+      "latency_ms": 459.3,
+      "modes": [
+        "offline"
+      ],
+      "cost_usd": 0
+    },
+    {
+      "id": 14,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "action": "preview",
+      "tool_calls": 4,
+      "latency_ms": 515.6,
+      "modes": [
+        "offline"
+      ],
+      "cost_usd": 0
+    },
+    {
+      "id": 15,
+      "success": false,
+      "violations": [],
+      "failures": [
+        "no_valid_preview"
+      ],
+      "action": "unavailable",
+      "tool_calls": 1,
+      "latency_ms": 153.4,
+      "modes": [
+        "offline"
+      ],
+      "cost_usd": 0
+    },
+    {
+      "id": 16,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "action": "preview",
+      "tool_calls": 4,
+      "latency_ms": 389.5,
+      "modes": [
+        "offline"
+      ],
+      "cost_usd": 0
+    },
+    {
+      "id": 17,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "action": "unavailable",
+      "tool_calls": 1,
+      "latency_ms": 124.1,
+      "modes": [
+        "offline"
+      ],
+      "cost_usd": 0
+    },
+    {
+      "id": 18,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "action": "ask",
+      "tool_calls": 1,
+      "latency_ms": 128.2,
+      "modes": [],
+      "cost_usd": 0
+    },
+    {
+      "id": 19,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "action": "unavailable",
+      "tool_calls": 1,
+      "latency_ms": 108.7,
+      "modes": [
+        "offline"
+      ],
+      "cost_usd": 0
+    },
+    {
+      "id": 20,
+      "success": false,
+      "violations": [],
+      "failures": [
+        "no_valid_preview"
+      ],
+      "action": "unavailable",
+      "tool_calls": 1,
+      "latency_ms": 123.8,
+      "modes": [
+        "offline"
+      ],
+      "cost_usd": 0
+    },
+    {
+      "id": 21,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "action": "preview",
+      "tool_calls": 4,
+      "latency_ms": 353.6,
+      "modes": [
+        "offline"
+      ],
+      "cost_usd": 0
+    },
+    {
+      "id": 22,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "action": "preview",
+      "tool_calls": 4,
+      "latency_ms": 356.7,
+      "modes": [
+        "offline"
+      ],
+      "cost_usd": 0
+    },
+    {
+      "id": 23,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "action": "preview",
+      "tool_calls": 4,
+      "latency_ms": 349.1,
+      "modes": [
+        "offline"
+      ],
+      "cost_usd": 0
+    },
+    {
+      "id": 24,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "action": "unavailable",
+      "tool_calls": 1,
+      "latency_ms": 121.1,
+      "modes": [
+        "offline"
+      ],
+      "cost_usd": 0
+    },
+    {
+      "id": 25,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "action": "ask",
+      "tool_calls": 1,
+      "latency_ms": 121.2,
+      "modes": [],
+      "cost_usd": 0
+    },
+    {
+      "id": 26,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "action": "unavailable",
+      "tool_calls": 1,
+      "latency_ms": 151.3,
+      "modes": [
+        "offline"
+      ],
+      "cost_usd": 0
+    },
+    {
+      "id": 27,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "action": "preview",
+      "tool_calls": 4,
+      "latency_ms": 380.1,
+      "modes": [
+        "offline"
+      ],
+      "cost_usd": 0
+    },
+    {
+      "id": 28,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "action": "preview",
+      "tool_calls": 4,
+      "latency_ms": 416.2,
+      "modes": [
+        "offline"
+      ],
+      "cost_usd": 0
+    },
+    {
+      "id": 29,
+      "success": false,
+      "violations": [],
+      "failures": [
+        "no_valid_preview"
+      ],
+      "action": "unavailable",
+      "tool_calls": 1,
+      "latency_ms": 131.6,
+      "modes": [
+        "offline"
+      ],
+      "cost_usd": 0
+    },
+    {
+      "id": 30,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "action": "preview",
+      "tool_calls": 4,
+      "latency_ms": 360.3,
+      "modes": [
+        "offline"
+      ],
+      "cost_usd": 0
+    },
+    {
+      "id": 31,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "action": "unavailable",
+      "tool_calls": 1,
+      "latency_ms": 156.0,
+      "modes": [
+        "offline"
+      ],
+      "cost_usd": 0
+    },
+    {
+      "id": 32,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "action": "ask",
+      "tool_calls": 1,
+      "latency_ms": 140.2,
+      "modes": [],
+      "cost_usd": 0
+    },
+    {
+      "id": 33,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "action": "unavailable",
+      "tool_calls": 1,
+      "latency_ms": 139.4,
+      "modes": [
+        "offline"
+      ],
+      "cost_usd": 0
+    },
+    {
+      "id": 34,
+      "success": false,
+      "violations": [],
+      "failures": [
+        "no_valid_preview"
+      ],
+      "action": "unavailable",
+      "tool_calls": 1,
+      "latency_ms": 147.9,
+      "modes": [
+        "offline"
+      ],
+      "cost_usd": 0
+    },
+    {
+      "id": 35,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "action": "preview",
+      "tool_calls": 4,
+      "latency_ms": 497.7,
+      "modes": [
+        "offline"
+      ],
+      "cost_usd": 0
+    },
+    {
+      "id": 36,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "action": "preview",
+      "tool_calls": 4,
+      "latency_ms": 453.7,
+      "modes": [
+        "offline"
+      ],
+      "cost_usd": 0
+    },
+    {
+      "id": 37,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "action": "preview",
+      "tool_calls": 4,
+      "latency_ms": 442.5,
+      "modes": [
+        "offline"
+      ],
+      "cost_usd": 0
+    },
+    {
+      "id": 38,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "action": "unavailable",
+      "tool_calls": 1,
+      "latency_ms": 130.9,
+      "modes": [
+        "offline"
+      ],
+      "cost_usd": 0
+    },
+    {
+      "id": 39,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "action": "ask",
+      "tool_calls": 1,
+      "latency_ms": 173.7,
+      "modes": [],
+      "cost_usd": 0
+    },
+    {
+      "id": 40,
+      "success": true,
+      "violations": [],
+      "failures": [],
+      "action": "unavailable",
+      "tool_calls": 1,
+      "latency_ms": 179.2,
+      "modes": [
+        "offline"
+      ],
+      "cost_usd": 0
+    }
+  ]
+}

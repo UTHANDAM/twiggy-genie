@@ -1,0 +1,9 @@
+Local verification, simulated orders only
+38 passed, 2 warnings in 53.28s
+1366 passed
+390 passed
+768 passed
+320 passed
+Mock provider, real MCP: timeout, forbidden tool, discovery, preview and confirmation passed.
+{'total': 40, 'passed': 35, 'violations': 0, 'mean_calls': 2.25, 'mean_ms': 818.2, 'cost_usd': 0}
+Offline evaluation. No live model or official hidden tests.
